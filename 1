@@ -1,0 +1,277 @@
+# Employee Performance Evaluation System (EPES)
+
+> **College Project | Group: The Office**  
+> A Java Swing desktop application for managing employees and tracking performance evaluations.
+
+---
+
+## Project Overview
+
+EPES is a fully-featured desktop HR tool built with **Java 17+**, **Swing**, and **MySQL**.  
+Managers and administrators can:
+
+- Log in securely (BCrypt-hashed passwords)
+- Manage employee records (Add / Edit / Delete / Search)
+- Conduct five-dimension performance evaluations with live score preview
+- View evaluation history with search and date-range filtering
+
+---
+
+## Features
+
+| Module | Features |
+|--------|----------|
+| **Authentication** | Secure login, BCrypt password hashing, role-based (ADMIN / MANAGER) |
+| **Dashboard** | Total employees, total evaluations, average score; quick-action buttons |
+| **Employee Management** | Add, update, delete, search; JTable display; input validation |
+| **Performance Evaluation** | 5-dimension ratings (0–100), live score calculation, remarks, persisted to DB |
+| **Evaluation History** | Full history table, search by name/code, filter by date range, colour-coded grades |
+
+---
+
+## Technology Stack
+
+| Layer | Technology |
+|-------|------------|
+| Language | Java 17+ (Java 26 tested) |
+| GUI | Java Swing + FlatLaf Dark L&F |
+| Database | MySQL 8.0 |
+| Connectivity | JDBC (MySQL Connector/J 8.3) |
+| Security | BCrypt (at.favre.lib:bcrypt 0.10.2) |
+| Build | Apache Maven 3.9 (Maven Wrapper included) |
+
+---
+
+## Prerequisites
+
+| Tool | Required Version | Download |
+|------|-----------------|---------|
+| Java JDK | 17 or higher | https://www.oracle.com/java/technologies/downloads/ |
+| MySQL Server | 8.0 or higher | https://dev.mysql.com/downloads/mysql/ |
+| Git | Any | https://git-scm.com/ |
+
+> **Maven is NOT required** – `mvnw.cmd` (included) downloads Maven automatically.
+
+---
+
+## Database Setup
+
+1. **Start MySQL Server** and open MySQL Workbench or MySQL Shell.
+
+2. **Run the schema script:**
+   ```sql
+   SOURCE C:/path/to/EmployeePerformanceEvaluation/database/schema.sql;
+   ```
+
+3. **Load sample data (optional but recommended):**
+   ```sql
+   SOURCE C:/path/to/EmployeePerformanceEvaluation/database/sample_data.sql;
+   ```
+
+4. **Verify tables were created:**
+   ```sql
+   USE epes_db;
+   SHOW TABLES;
+   -- Should show: users, departments, employees, evaluations
+   ```
+
+---
+
+## JDBC Configuration
+
+1. Copy the example config file:
+   ```powershell
+   Copy-Item config.properties.example src\main\resources\config.properties
+   ```
+
+2. Edit `src\main\resources\config.properties` with your MySQL credentials:
+   ```properties
+   db.url=jdbc:mysql://localhost:3306/epes_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+   db.username=root
+   db.password=YOUR_MYSQL_ROOT_PASSWORD
+   db.driver=com.mysql.cj.jdbc.Driver
+   ```
+
+> ⚠️ **`config.properties` is in `.gitignore` — never commit it with real passwords.**
+
+---
+
+## Build and Run Instructions
+
+### Option 1: Using Maven Wrapper (Recommended)
+
+```powershell
+# Navigate to project directory
+cd C:\Users\aryan\EmployeePerformanceEvaluation
+
+# Compile
+.\mvnw.cmd compile
+
+# Run (after compiling)
+.\mvnw.cmd exec:java -Dexec.mainClass="com.theoffice.epes.Main"
+
+# Package into executable JAR
+.\mvnw.cmd package
+
+# Run the packaged JAR
+java -jar target\employee-performance-evaluation-system-1.0.0-executable.jar
+```
+
+### Option 2: Using System Maven
+
+```powershell
+mvn compile
+mvn exec:java -Dexec.mainClass="com.theoffice.epes.Main"
+```
+
+### Option 3: From IDE (IntelliJ IDEA / Eclipse)
+
+1. Open the project as a Maven project.
+2. IDE will download dependencies automatically.
+3. Run `com.theoffice.epes.Main`.
+
+---
+
+## Demo Credentials
+
+After loading `sample_data.sql`, you can log in with:
+
+| Username | Password | Role |
+|----------|----------|------|
+| `admin` | `Admin@123` | ADMIN |
+| `manager1` | `Admin@123` | MANAGER |
+| `manager2` | `Admin@123` | MANAGER |
+
+---
+
+## Project Structure
+
+```
+EmployeePerformanceEvaluation/
+├── pom.xml                          # Maven build configuration
+├── mvnw.cmd                         # Maven Wrapper (auto-downloads Maven)
+├── config.properties.example        # DB config template (copy to src/main/resources/)
+├── .gitignore
+├── README.md
+│
+├── database/
+│   ├── schema.sql                   # DDL: creates database, tables, indexes
+│   └── sample_data.sql              # Seed data (departments, users, employees, evals)
+│
+└── src/
+    └── main/
+        ├── java/com/theoffice/epes/
+        │   ├── Main.java            # Application entry point
+        │   ├── model/
+        │   │   ├── Employee.java
+        │   │   ├── Evaluation.java
+        │   │   ├── User.java
+        │   │   └── Department.java
+        │   ├── database/
+        │   │   └── DBConnection.java    # Singleton JDBC connection manager
+        │   ├── dao/
+        │   │   ├── EmployeeDAO.java     # Interface
+        │   │   ├── EmployeeDAOImpl.java # MySQL implementation
+        │   │   ├── EvaluationDAO.java   # Interface
+        │   │   ├── EvaluationDAOImpl.java
+        │   │   ├── UserDAO.java         # Interface
+        │   │   └── UserDAOImpl.java
+        │   ├── service/
+        │   │   ├── AuthService.java
+        │   │   ├── EmployeeService.java
+        │   │   └── EvaluationService.java
+        │   ├── gui/
+        │   │   ├── LoginFrame.java
+        │   │   ├── DashboardFrame.java
+        │   │   ├── DashboardPanel.java
+        │   │   ├── EmployeePanel.java
+        │   │   ├── EvaluationPanel.java
+        │   │   ├── HistoryPanel.java
+        │   │   └── components/
+        │   │       └── StyledButton.java
+        │   └── util/
+        │       ├── UIUtils.java         # Design system & component factories
+        │       └── ValidationUtils.java # Input validation helpers
+        └── resources/
+            └── config.properties       # DB credentials (gitignored, create from example)
+```
+
+---
+
+## OOP & Java Concepts Demonstrated
+
+| Concept | Where |
+|---------|-------|
+| **Encapsulation** | All model classes (private fields, public getters/setters) |
+| **Inheritance** | `StyledButton extends JButton` |
+| **Polymorphism** | `StyledButton.Variant` enum switches paint behaviour; DAO interfaces with multiple impl |
+| **Interfaces** | `EmployeeDAO`, `EvaluationDAO`, `UserDAO` |
+| **Exception Handling** | `try-with-resources` in all DAO methods; typed exceptions (`AuthException`, `ValidationException`) |
+| **Collections & Generics** | `List<Employee>`, `List<Evaluation>`, `Optional<User>` throughout |
+| **SwingWorker** | `LoginFrame`, `DashboardPanel`, `EmployeePanel`, `EvaluationPanel`, `HistoryPanel` |
+| **Synchronization** | `DBConnection` singleton uses double-checked locking on a `volatile` field |
+| **JDBC** | `PreparedStatement`, `try-with-resources`, transactions in `EvaluationDAOImpl` |
+
+---
+
+## Testing Instructions
+
+### Automated Tests
+```powershell
+.\mvnw.cmd test
+```
+
+### Manual Verification Checklist
+
+- [ ] Login with `admin` / `Admin@123` → Dashboard visible with stats
+- [ ] Login with wrong password → error message, no navigation
+- [ ] Add employee → appears in table, count on Dashboard increments
+- [ ] Edit employee → changes persist after panel refresh
+- [ ] Delete employee → removed from table, Dashboard count decrements
+- [ ] Search employee by name → filtered results
+- [ ] Create evaluation → score calculated as average of 5 ratings
+- [ ] Enter rating > 100 or < 0 → validation error
+- [ ] View evaluation in History → detail panel shows remarks and individual ratings
+- [ ] Filter history by date range → correct subset shown
+- [ ] Restart application → all data persists from MySQL
+
+---
+
+## GitHub Submission
+
+```powershell
+cd C:\Users\aryan\EmployeePerformanceEvaluation
+git init
+git add .
+git commit -m "Initial commit: Employee Performance Evaluation System"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/employee-performance-evaluation-system.git
+git push -u origin main
+```
+
+> Replace `YOUR_USERNAME` with your actual GitHub username.
+
+---
+
+## Review 1 Feature Mapping
+
+| Review Criterion | Implemented |
+|-----------------|-------------|
+| Java GUI Desktop App | ✅ Java Swing with FlatLaf |
+| MySQL Database | ✅ epes_db with 4 tables |
+| JDBC Connectivity | ✅ PreparedStatement, try-with-resources |
+| Employee CRUD | ✅ EmployeePanel with full CRUD + search |
+| Performance Evaluation | ✅ 5 ratings, average score, grade |
+| Evaluation History | ✅ HistoryPanel with search & date filter |
+| Login / Auth | ✅ BCrypt, role-based |
+| OOP Concepts | ✅ All required (see table above) |
+| Exception Handling | ✅ Typed exceptions, try-with-resources |
+| Collections / Generics | ✅ List<Employee>, List<Evaluation>, Optional |
+| SwingWorker | ✅ All async DB operations |
+| Synchronization | ✅ DBConnection singleton (volatile + synchronized) |
+| Separate DAO Classes | ✅ Interface + Impl pattern |
+| Maven | ✅ pom.xml + mvnw.cmd wrapper |
+
+---
+
+*Employee Performance Evaluation System — Group: The Office*

@@ -1,0 +1,48 @@
+# ============================================================
+# .gitignore - Employee Performance Evaluation System
+# ============================================================
+
+# ---- Compiled output ----
+target/
+*.class
+*.jar
+*.war
+*.ear
+dependency-reduced-pom.xml
+
+# ---- Credentials (NEVER commit these!) ----
+src/main/resources/config.properties
+
+# ---- Maven Wrapper cache ----
+.mvn/wrapper/maven-wrapper.jar
+
+# ---- IDE files ----
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.vscode/
+*.launch
+
+# ---- OS generated ----
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ---- Logs ----
+*.log
+logs/
+
+# ---- Test output ----
+surefire-reports/
